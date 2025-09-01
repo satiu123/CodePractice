@@ -1,0 +1,60 @@
+
+# kvdb 项目的 .clang-tidy 配置文件
+# 此配置旨在实现现代化、安全且可读的 C++ 代码。
+# 它基于广泛的检查并根据我们的特定需求进行了定制。
+
+# 'Checks' 定义了启用和禁用的静态分析检查。
+# 总体策略是启用广泛的类别，然后单独禁用特定的、
+# 嘈杂的或无用的检查。
+
+Checks: '
+  -*,
+  bugprone-*,
+  cert-*,
+  cppcoreguidelines-*,
+  clang-analyzer-*,
+  google-*,
+  hicpp-*,
+  misc-*,
+  modernize-*,
+  performance-*,
+  portability-*,
+  readability-*,
+  -modernize-use-trailing-return-type,
+  -google-readability-todo,
+  -readability-identifier-length,
+  -readability-magic-numbers,
+  -cppcoreguidelines-avoid-magic-numbers,
+  -hicpp-special-member-functions,
+  -cppcoreguidelines-special-member-functions,
+  -readability-braces-around-statements,
+  -hicpp-braces-around-statements,
+  -google-readability-braces-around-statements,
+  -performance-avoid-endl,
+'
+# 'WarningsAsErrors' 可用于将 clang-tidy 的所有警告视为错误，
+# 强制修复它们。这对于 CI/CD 环境很有用。
+# 示例: 'bugprone-*,performance-*'
+WarningsAsErrors: ''
+
+# 'HeaderFilterRegex' 将检查限制在与此正则表达式匹配的头文件。
+# 设置为 '.*' 会检查所有包含的头文件。对于项目特定的代码，
+# 您可能希望缩小范围，例如 '^(kvdb)/.*'。
+HeaderFilterRegex: '^/home/satiu/code/kvDB/.*'
+
+FormatStyle: 'file' 
+# 'ExtraArgs' 允许向编译器传递额外的命令行参数。
+# 这对于设置 C++ 标准至关重要。
+ExtraArgs:
+  - -std=c++23 # 如果您尚未使用 C++20 功能，则使用 c++17。
+
+# 'CheckOptions' 允许微调特定检查的行为。
+CheckOptions:  
+  # --- 其他重要选项 ---
+  - { key: readability-implicit-bool-conversion.AllowIntegerConditions,  value: 1 } # 允许 `if (count)`
+  - { key: readability-implicit-bool-conversion.AllowPointerConditions,  value: 1 } # 允许 `if (ptr)`
+
+  # --- 推荐的补充 ---
+  - { key: modernize-use-emplace.ContainerSet, value: 'std::vector;std::list;std::deque' } # 指定哪些容器应优先使用 emplace。
+  - { key: modernize-use-override.AllowOverrideAndFinal, value: 1 } # 在虚方法上强制使用 'override' 或 'final'。
+  - { key: performance-unnecessary-value-param.AllowedTypes, value: 'trivial_string_view;QVariant' } # 添加复制成本低的类型。
